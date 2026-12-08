@@ -1,0 +1,58 @@
+name: Car Hunter
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub sometimes runs it a few minutes late)
+  workflow_dispatch:          # lets you press "Run workflow" by hand
+
+permissions:
+  contents: write             # only used to stop GitHub pausing the schedule after 60 quiet days
+
+concurrency:
+  group: car-hunter
+  cancel-in-progress: false
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TZ: Pacific/Auckland    # so 8am / 8:40pm are Auckland time
+      TRADEME_CONSUMER_KEY: ${{ secrets.TRADEME_CONSUMER_KEY }}
+      TRADEME_CONSUMER_SECRET: ${{ secrets.TRADEME_CONSUMER_SECRET }}
+      CARJAM_API_KEY: ${{ secrets.CARJAM_API_KEY }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Remembers which cars it has already told you about
+      - name: Load memory
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: car-hunter-db-${{ github.run_id }}
+          restore-keys: car-hunter-db-
+
+      - name: Look for cars
+        run: python car_hunter.py
+
+      - name: Save memory
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: car-hunter-db-${{ github.run_id }}
+
+      - name: Keep the schedule switched on
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt 3888000 ]; then
+            git config user.name "car-hunter-bot"
+            git config user.email "car-hunter-bot@users.noreply.github.com"
+            git commit --allow-empty -m "keep schedule alive"
+            git push
+          fi
