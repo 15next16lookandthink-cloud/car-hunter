@@ -1,0 +1,23 @@
+{
+  "make": "Toyota",
+  "model": "Vitz",
+  "max_price": 7500,
+  "min_price": 1000,
+  "region_name": "Auckland",
+  "trademe_region_id": 2,
+  "min_year": 2003,
+  "max_km": 300000,
+
+  "trademe_consumer_key": "PUT_YOUR_TRADEME_CONSUMER_KEY_HERE",
+  "trademe_consumer_secret": "PUT_YOUR_TRADEME_CONSUMER_SECRET_HERE",
+
+  "carjam_api_key": "",
+  "carjam_max_lookups_per_day": 30,
+
+  "ntfy_topic": "PUT_A_RANDOM_TOPIC_NAME_HERE",
+  "desktop_popup": true,
+  "notify_min_score": 45,
+
+  "day_start": "08:00",
+  "day_end": "20:40"
+}
